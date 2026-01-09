@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# iOS CocoaPods (generated from pubspec.lock)
+ios/Podfile.lock
+
 # Symbolication related
 app.*.symbols
 
