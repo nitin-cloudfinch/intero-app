@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'services/report_service.dart';
+import 'services/auth_service.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,14 +15,20 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
   
-  // Initialize local storage
+  // Initialize services
   await ReportService.init();
+  await AuthService.init();
   
-  runApp(const InteroApp());
+  // Check if user is logged in
+  final isLoggedIn = await AuthService.isLoggedIn();
+  
+  runApp(InteroApp(isLoggedIn: isLoggedIn));
 }
 
 class InteroApp extends StatelessWidget {
-  const InteroApp({super.key});
+  final bool isLoggedIn;
+  
+  const InteroApp({super.key, required this.isLoggedIn});
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +73,7 @@ class InteroApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const HomeScreen(),
+      home: isLoggedIn ? const HomeScreen() : const LoginScreen(),
     );
   }
 }

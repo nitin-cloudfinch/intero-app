@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/hazard_report.dart';
 import '../services/report_service.dart';
+import '../services/auth_service.dart';
 import 'camera_screen.dart';
 import 'feed_screen.dart';
+import 'login_screen.dart';
 import 'voice_only_screen.dart';
 import 'text_report_screen.dart';
 
@@ -104,35 +106,55 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ],
         ),
-        if (_recentReports.isNotEmpty)
-          GestureDetector(
-            onTap: _navigateToFeed,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(20),
+        Row(
+          children: [
+            if (_recentReports.isNotEmpty)
+              GestureDetector(
+                onTap: _navigateToFeed,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.list_alt,
+                        size: 18,
+                        color: Color(0xFF00D9FF),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Feed',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.list_alt,
-                    size: 18,
-                    color: Color(0xFF00D9FF),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Feed',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: _handleLogout,
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.logout,
+                  size: 20,
+                  color: Colors.white.withValues(alpha: 0.8),
+                ),
               ),
             ),
-          ),
+          ],
+        ),
       ],
     );
   }
@@ -512,6 +534,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         builder: (context) => const FeedScreen(),
       ),
     ).then((_) => _loadRecentReports());
+  }
+
+  Future<void> _handleLogout() async {
+    await AuthService.logout();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (context) => const LoginScreen(),
+      ),
+    );
   }
 }
 
